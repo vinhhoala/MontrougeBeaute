@@ -826,6 +826,12 @@ em { font-style: italic; }
   gap: var(--space-5);
 }
 
+.tarifs__cta .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
 .tarifs__cta p {
   font-family: var(--ff-serif);
   font-size: 1.25rem;

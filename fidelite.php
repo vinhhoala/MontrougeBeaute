@@ -108,8 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $me = loy_customer((int)$me['id']);
             }
         } elseif ($action === 'delete') {
-            if (post('confirm') === 'SUPPRIMER') { loy_delete_customer((int)$me['id']); session_destroy(); header('Location: fidelite.php?deleted=1'); exit; }
-            $err = 'Pour supprimer votre compte, tapez SUPPRIMER dans la case prévue.';
+            $delTab = true;
+            if (mb_strtoupper(trim(post('confirm'))) === 'SUPPRIMER') { loy_delete_customer((int)$me['id']); session_destroy(); header('Location: fidelite.php?deleted=1'); exit; }
+            $delErr = 'Pour supprimer votre compte, tapez le mot SUPPRIMER dans la case ci-dessous, puis validez.'; $err = '';
         }
     }
 }
@@ -117,6 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['welcome'])) $flash = 'Bienvenue ! Votre espace fidélité est prêt.';
 if (isset($_GET['deleted'])) $flash = 'Votre compte et vos données ont été supprimés.';
 
+$delErr = isset($delErr) ? $delErr : '';
 $sentTo = isset($sentTo) ? $sentTo : '';
 $per = loy('points_per_reward'); $pct = loy('reward_percent'); $maxT = loy('reward_max_tranches');
 function field(string $name, string $label, string $type = 'text', array $o = []): string {
@@ -202,10 +204,11 @@ function field(string $name, string $label, string $type = 'text', array $o = []
     <h2>Mon compte</h2>
     <p style="margin-top:0">Identifiant : <?= h((string)$me['email']) ?: 'compte créé au salon' ?><?= $me['phone'] !== '' ? ' · ' . h($me['phone']) : '' ?></p>
     <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><button class="gc-btn gc-btn--ghost gc-btn--sm" name="action" value="logout">Se déconnecter</button></form>
-    <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--clr-muted)">Supprimer mon compte et mes données</summary>
-      <form method="post" class="gc-field" style="margin-top:12px" onsubmit="return confirm('Cette action est définitive. Continuer ?')">
+    <details id="del" style="margin-top:16px" <?= $delErr !== '' ? 'open' : '' ?>><summary style="cursor:pointer;color:var(--clr-muted)">Supprimer mon compte et mes données</summary>
+      <form method="post" class="gc-field" style="margin-top:12px">
+        <?php if ($delErr !== ''): ?><div class="gc-err"><?= h($delErr) ?></div><?php endif; ?>
         <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="delete">
-        <label for="confirm">Tapez SUPPRIMER pour confirmer (vos points et bons seront perdus)</label>
+        <label for="confirm">Cette action est définitive : vos points, bons et données seront effacés. Tapez <strong>SUPPRIMER</strong> pour confirmer.</label>
         <input type="text" id="confirm" name="confirm" autocomplete="off" style="max-width:260px">
         <p><button class="gc-btn gc-btn--danger gc-btn--sm">Supprimer définitivement</button></p>
       </form></details>

@@ -2,3 +2,4 @@
 .DS_Store
 config.php
 data/*.sqlite*
+index.html.live-backup-*

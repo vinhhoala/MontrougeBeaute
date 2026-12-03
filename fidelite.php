@@ -13,6 +13,12 @@ $csrf = $_SESSION['csrf'];
 $flash = ''; $err = ''; $tab = 'login';
 $resetToken = isset($_GET['reset']) ? (string)$_GET['reset'] : '';
 $resetCustomer = $resetToken !== '' ? loy_customer_by_token($resetToken) : null;
+if (isset($_GET['verify'])) {
+    $vc = loy_verify_email((string)$_GET['verify']);
+    if ($vc) { notify_loyalty_welcome($vc); $flash = 'Merci ! Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.'; }
+    else { $err = 'Ce lien de confirmation n\'est plus valide (il expire après 48 heures). Reconnectez-vous ou réinscrivez-vous pour en recevoir un nouveau.'; }
+}
+$unverified = '';
 $me = !empty($_SESSION['cid']) ? loy_customer((int)$_SESSION['cid']) : null;
 if (!$me) unset($_SESSION['cid']);
 
@@ -29,14 +35,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $c = loy_customer_by_email(post('email'));
             $hash = ($c && $c['password_hash']) ? $c['password_hash'] : '$2y$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ01234';
-            if (password_verify((string)($_POST['password'] ?? ''), $hash) && $c && $c['password_hash']) {
+            $okPw = password_verify((string)($_POST['password'] ?? ''), $hash) && $c && $c['password_hash'];
+            if ($okPw && empty($c['email_verified_at'])) {
+                $unverified = $c['email'];
+                $err = 'Votre adresse e-mail n\'est pas encore confirmée. Cliquez sur le lien reçu par e-mail pour activer votre compte.';
+            } elseif ($okPw) {
                 session_regenerate_id(true);
                 $_SESSION['cid'] = (int)$c['id'];
                 $_SESSION['csrf'] = bin2hex(random_bytes(16));
                 header('Location: fidelite.php'); exit;
+            } else {
+                loy_hit('cl:');
+                $err = 'E-mail ou mot de passe incorrect.';
             }
-            loy_hit('cl:');
-            $err = 'E-mail ou mot de passe incorrect.';
         }
     } elseif ($action === 'register') {
         $tab = 'register';
@@ -54,13 +65,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($e !== '') { $err = $e; }
             else {
                 loy_hit('cr:');
-                notify_loyalty_welcome(loy_customer($id));
-                session_regenerate_id(true);
-                $_SESSION['cid'] = $id;
-                $_SESSION['csrf'] = bin2hex(random_bytes(16));
-                header('Location: fidelite.php?welcome=1'); exit;
+                $nc = loy_customer($id);
+                notify_loyalty_verify($nc, loy_verify_token($id));
+                $sentTo = $nc['email'];
             }
         }
+    } elseif ($action === 'resend') {
+        if (!loy_throttled('cv:', 5, 3600)) {
+            loy_hit('cv:');
+            $c = loy_customer_by_email(post('email'));
+            if ($c && $c['password_hash'] && empty($c['email_verified_at'])) notify_loyalty_verify($c, loy_verify_token((int)$c['id']));
+        }
+        $sentTo = post('email');
     } elseif ($action === 'forgot') {
         $tab = 'forgot';
         if (!loy_throttled('cf:', 5, 3600)) {
@@ -101,6 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['welcome'])) $flash = 'Bienvenue ! Votre espace fidélité est prêt.';
 if (isset($_GET['deleted'])) $flash = 'Votre compte et vos données ont été supprimés.';
 
+$sentTo = isset($sentTo) ? $sentTo : '';
 $per = loy('points_per_reward'); $pct = loy('reward_percent'); $maxT = loy('reward_max_tranches');
 function field(string $name, string $label, string $type = 'text', array $o = []): string {
     $id = isset($o['id']) ? $o['id'] : $name;
@@ -204,6 +221,15 @@ function field(string $name, string $label, string $type = 'text', array $o = []
   </form>
 
 <?php else: // ================= Visiteur : connexion / inscription ================= ?>
+<?php if ($sentTo !== ''): ?>
+  <div class="gc-box" style="max-width:560px">
+    <h2>Vérifiez votre boîte e-mail</h2>
+    <p>Si l'adresse <strong><?= h($sentTo) ?></strong> est valide, un e-mail de confirmation vient d'être envoyé. <strong>Cliquez sur le lien qu'il contient pour activer votre compte</strong> (valable 48 heures). Pensez à regarder dans vos spams.</p>
+    <p style="font-size:.85rem;color:var(--clr-muted)">Sans confirmation, le compte ne pourra pas être utilisé.</p>
+    <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="resend"><input type="hidden" name="email" value="<?= h($sentTo) ?>">
+      <button class="gc-btn gc-btn--ghost gc-btn--sm">Renvoyer l'e-mail</button></form>
+  </div>
+<?php else: ?>
   <p class="gc-lead">Gagnez 1 point par euro dépensé au salon. Chaque tranche de <?= $per ?> points s'échange contre <?= $pct ?> % de réduction. Les points sont ajoutés par le salon après chaque visite.</p>
   <div class="gc-grid">
     <div class="gc-box">
@@ -220,6 +246,10 @@ function field(string $name, string $label, string $type = 'text', array $o = []
           <div class="gc-field"><label for="femail">Votre e-mail</label><input type="email" id="femail" name="email" required></div>
           <button class="gc-btn gc-btn--ghost gc-btn--sm">Recevoir un lien</button>
         </form></details>
+      <?php if ($unverified !== ''): ?>
+      <form method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="resend"><input type="hidden" name="email" value="<?= h($unverified) ?>">
+        <button class="gc-btn gc-btn--ghost gc-btn--sm">Renvoyer l'e-mail de confirmation</button></form>
+      <?php endif; ?>
       <p style="font-size:.85rem;color:var(--clr-muted);margin-top:18px">Compte créé directement au salon ? Utilisez « Mot de passe oublié » avec votre e-mail pour activer votre accès.</p>
     </div>
     <div class="gc-box">
@@ -237,5 +267,6 @@ function field(string $name, string $label, string $type = 'text', array $o = []
       </form>
     </div>
   </div>
+<?php endif; ?>
 <?php endif; ?>
 </div></body></html>

@@ -18,8 +18,8 @@ $mail = legal('email');
         <td>10 ans après l'achat (obligations comptables), puis suppression.</td></tr>
       <tr><td><strong>Compte fidélité</strong></td>
         <td>Nom, e-mail, téléphone (facultatif), mot de passe (conservé chiffré, jamais en clair), solde et historique de points, bons de réduction</td>
-        <td>Gérer votre compte, vos points et vos bons ; vous écrire à ce sujet (votre consentement, donné à l'inscription).</td>
-        <td>Tant que le compte est actif. Suppression à tout moment depuis votre espace, ou d'office après 3 ans sans activité.</td></tr>
+        <td>Gérer votre compte, vos points et vos bons ; vous écrire à ce sujet (votre consentement, donné à l'inscription). Un e-mail de confirmation est envoyé pour vérifier que l'adresse vous appartient.</td>
+        <td>Inscription jamais confirmée par e-mail : supprimée au bout de 48 heures. Compte confirmé : tant qu'il est actif. Suppression à tout moment depuis votre espace, ou d'office après 3 ans sans activité.</td></tr>
       <tr><td><strong>Compte créé par le salon</strong></td>
         <td>Nom et, si vous les avez donnés, e-mail et téléphone ; points</td>
         <td>Même finalité, sur la base de votre accord donné au salon.</td>
@@ -30,7 +30,7 @@ $mail = legal('email');
         <td>Quelques minutes à quelques heures.</td></tr>
       <tr><td><strong>E-mails</strong></td>
         <td>Adresse e-mail, contenu du message</td>
-        <td>Confirmation de commande, carte cadeau, points gagnés, réinitialisation de mot de passe. Il s'agit uniquement de messages liés à votre commande ou à votre compte ; nous n'envoyons pas de publicité.</td>
+        <td>Confirmation d'adresse e-mail, confirmation de commande, carte cadeau, points gagnés, réinitialisation de mot de passe. Il s'agit uniquement de messages liés à votre commande ou à votre compte ; nous n'envoyons pas de publicité.</td>
         <td>Journal technique d'envoi limité aux erreurs, conservé le temps de les corriger.</td></tr>
     </tbody>
   </table></div>

@@ -183,7 +183,7 @@ $per = loy('points_per_reward'); $pct = loy('reward_percent');
           <div class="gc-field"><label>Téléphone</label><input type="text" name="phone" value="<?= h($customer['phone']) ?>" maxlength="30"></div>
           <button class="gc-btn gc-btn--ghost gc-btn--sm">Enregistrer</button>
         </form>
-        <p style="font-size:.85rem;color:var(--clr-muted);margin-bottom:6px">Accès en ligne : <?= $customer['password_hash'] ? 'activé' : 'non activé' ?> · inscrit via <?= $customer['source'] === 'admin' ? 'le salon' : 'le site' ?> le <?= h(fmt_date($customer['created_at'])) ?></p>
+        <p style="font-size:.85rem;color:var(--clr-muted);margin-bottom:6px">Accès en ligne : <?= $customer['password_hash'] ? (empty($customer['email_verified_at']) ? '<strong>en attente de confirmation e-mail</strong>' : 'activé') : 'non activé' ?> · inscrit via <?= $customer['source'] === 'admin' ? 'le salon' : 'le site' ?> le <?= h(fmt_date($customer['created_at'])) ?></p>
         <?php if ($customer['email']): ?>
         <form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$customer['id'] ?>">
           <button class="gc-btn gc-btn--ghost gc-btn--sm" name="action" value="invite"><?= $customer['password_hash'] ? 'Envoyer un lien de réinitialisation' : 'Envoyer le lien d\'activation' ?></button></form>

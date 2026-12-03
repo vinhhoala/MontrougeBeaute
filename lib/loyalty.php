@@ -31,6 +31,9 @@ function loy_db(): PDO {
             source TEXT NOT NULL DEFAULT 'web', -- web | admin
             reset_hash TEXT,
             reset_expires INTEGER,
+            email_verified_at TEXT,            -- NULL = e-mail pas encore confirmé
+            verify_hash TEXT,
+            verify_expires INTEGER,
             created_at TEXT NOT NULL
           );
           CREATE TABLE IF NOT EXISTS loyalty_tx (
@@ -57,6 +60,14 @@ function loy_db(): PDO {
           CREATE INDEX IF NOT EXISTS idx_vouchers_customer ON vouchers(customer_id);
           CREATE INDEX IF NOT EXISTS idx_loytx_customer ON loyalty_tx(customer_id);
         ");
+        // Migration : comptes créés avant la confirmation d'e-mail
+        $cols = array_column($pdo->query('PRAGMA table_info(customers)')->fetchAll(), 'name');
+        if (!in_array('email_verified_at', $cols, true)) {
+            $pdo->exec('ALTER TABLE customers ADD COLUMN email_verified_at TEXT');
+            $pdo->exec('ALTER TABLE customers ADD COLUMN verify_hash TEXT');
+            $pdo->exec('ALTER TABLE customers ADD COLUMN verify_expires INTEGER');
+            $pdo->exec('UPDATE customers SET email_verified_at = created_at WHERE password_hash IS NOT NULL');
+        }
         $ready = true;
     }
     return $pdo;
@@ -85,7 +96,8 @@ function loy_create_customer(string $name, string $email, string $phone, ?string
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) return [0, 'Adresse e-mail invalide.'];
     if (mb_strlen($phone) > 30) return [0, 'Numéro de téléphone trop long.'];
     if ($password !== null && strlen($password) < 8) return [0, 'Le mot de passe doit contenir au moins 8 caractères.'];
-    if ($email !== '' && loy_customer_by_email($email)) return [0, 'Un compte existe déjà avec cet e-mail.'];
+    if ($email !== '' && $source === 'web') loy_purge_unverified();
+    if ($email !== '' && loy_customer_by_email($email)) return [0, 'Un compte existe déjà avec cet e-mail (s\'il vient d\'être créé, confirmez-le via le lien reçu par e-mail).'];
     $no = unique('customers', 'member_no', function () { return 'FID-' . rand_str(6); });
     loy_db()->prepare('INSERT INTO customers (member_no,name,email,phone,password_hash,source,created_at) VALUES (?,?,?,?,?,?,?)')
         ->execute([$no, $name, $email === '' ? null : $email, $phone, $password === null ? null : password_hash($password, PASSWORD_DEFAULT), $source, now()]);
@@ -185,6 +197,33 @@ function loy_reset_token(int $cid, int $ttlSeconds): string {
     return $t;
 }
 
+/** Jeton de confirmation d'e-mail (48 h). */
+function loy_verify_token(int $cid): string {
+    $t = bin2hex(random_bytes(24));
+    loy_db()->prepare('UPDATE customers SET verify_hash = ?, verify_expires = ? WHERE id = ?')
+        ->execute([hash('sha256', $t), time() + 48 * 3600, $cid]);
+    return $t;
+}
+
+/** Confirme l'e-mail si le jeton est valide. Renvoie le client ou null. */
+function loy_verify_email(string $token): ?array {
+    if (!preg_match('/^[a-f0-9]{48}$/', $token)) return null;
+    $st = loy_db()->prepare('SELECT * FROM customers WHERE verify_hash = ? AND verify_expires >= ?');
+    $st->execute([hash('sha256', $token), time()]);
+    $c = $st->fetch();
+    if (!$c) return null;
+    loy_db()->prepare('UPDATE customers SET email_verified_at = ?, verify_hash = NULL, verify_expires = NULL WHERE id = ?')
+        ->execute([now(), $c['id']]);
+    return loy_customer((int)$c['id']);
+}
+
+/** Supprime les inscriptions web jamais confirmées après 48 h (sans points, sans activité) pour libérer l'e-mail. */
+function loy_purge_unverified(): void {
+    loy_db()->prepare("DELETE FROM customers WHERE source = 'web' AND email_verified_at IS NULL AND lifetime_points = 0
+        AND (verify_expires IS NULL OR verify_expires < ?) AND NOT EXISTS (SELECT 1 FROM vouchers v WHERE v.customer_id = customers.id)
+        AND NOT EXISTS (SELECT 1 FROM loyalty_tx t WHERE t.customer_id = customers.id)")->execute([time()]);
+}
+
 function loy_customer_by_token(string $token): ?array {
     if (!preg_match('/^[a-f0-9]{48}$/', $token)) return null;
     $st = loy_db()->prepare('SELECT * FROM customers WHERE reset_hash = ? AND reset_expires >= ?');
@@ -194,8 +233,8 @@ function loy_customer_by_token(string $token): ?array {
 }
 
 function loy_set_password(int $cid, string $password): void {
-    loy_db()->prepare('UPDATE customers SET password_hash = ?, reset_hash = NULL, reset_expires = NULL WHERE id = ?')
-        ->execute([password_hash($password, PASSWORD_DEFAULT), $cid]);
+    loy_db()->prepare('UPDATE customers SET password_hash = ?, reset_hash = NULL, reset_expires = NULL, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?')
+        ->execute([password_hash($password, PASSWORD_DEFAULT), now(), $cid]);
 }
 
 function loy_delete_customer(int $cid): void {
@@ -252,6 +291,15 @@ function notify_loyalty_welcome(array $c): bool {
       . '<p><strong>1 € dépensé = 1 point.</strong> Chaque tranche de ' . $per . ' points s\'échange contre <strong>' . $pct . ' % de réduction</strong> sur votre prochaine prestation.</p>'
       . btn($url, 'Accéder à mon espace') . '<p>À très bientôt,<br>Montrouge Beauté</p>');
     return send_mail($c['email'], 'Bienvenue dans le programme de fidélité Montrouge Beauté', $text, $html);
+}
+
+function notify_loyalty_verify(array $c, string $token): bool {
+    if (empty($c['email'])) return false;
+    $url = loy_url('fidelite.php?verify=' . $token);
+    $text = "Bonjour {$c['name']},\n\nMerci de votre inscription au programme de fidélité de Montrouge Beauté. Pour activer votre compte, confirmez votre adresse e-mail (lien valable 48 heures) :\n$url\n\nSi vous n'êtes pas à l'origine de cette inscription, ignorez ce message : aucun compte ne sera activé.\n\nMontrouge Beauté";
+    $html = mail_shell('Confirmez votre adresse e-mail', '<p>Bonjour ' . h($c['name']) . ',</p><p>Merci de votre inscription au programme de fidélité ! Pour activer votre compte, confirmez votre adresse e-mail (lien valable 48 heures) :</p>'
+        . btn($url, 'Confirmer mon e-mail') . '<p style="color:#8a837c;font-size:13px;">Si vous n\'êtes pas à l\'origine de cette inscription, ignorez ce message : aucun compte ne sera activé.</p>');
+    return send_mail($c['email'], 'Confirmez votre adresse e-mail — Montrouge Beauté', $text, $html);
 }
 
 function notify_loyalty_link(array $c, string $token, bool $invite): bool {

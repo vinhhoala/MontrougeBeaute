@@ -68,7 +68,10 @@
 
 @media print {
   @page { size: A5 landscape; margin: 10mm; }
+  html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   .gc-nav, .gc-noprint, .gc-page h1, .gc-lead { display: none !important; }
-  .gc-page { background: #fff; }
-  .gc { max-width: none; width: 100%; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .gc-wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  /* Carte à la taille d'une carte pliée A6 centrée : tient largement sur une page */
+  .gc { width: 130mm; max-width: 130mm; margin: 0 auto; box-shadow: none; break-inside: avoid; page-break-inside: avoid;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

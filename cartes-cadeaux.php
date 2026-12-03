@@ -140,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <input type="text" name="website" class="gc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="gc-btn" type="submit">Commander</button>
-      <p style="font-size:.8rem;color:var(--clr-muted);margin-bottom:0">Valable <?= (int)cfg('validity_months') ?> mois à compter de la date d'achat, sur toutes les prestations du salon. Non remboursable, non échangeable contre des espèces.</p>
+      <p style="font-size:.8rem;color:var(--clr-muted);margin-bottom:0">Valable <?= (int)cfg('validity_months') ?> mois à compter de la date d'achat, sur toutes les prestations du salon. Non remboursable, non échangeable contre des espèces. Vos données servent uniquement à traiter la commande (<a href="confidentialite.php">confidentialité</a> · <a href="mentions-legales.php">mentions légales</a>).</p>
     </div>
 
     <div class="gc-sticky">

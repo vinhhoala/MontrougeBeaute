@@ -232,7 +232,7 @@ function field(string $name, string $label, string $type = 'text', array $o = []
         <?= field('password', 'Mot de passe (8 caractères min.)', 'password', ['id' => 'r_password', 'auto' => 'new-password', 'req' => 1]) ?>
         <?= field('password2', 'Confirmer le mot de passe', 'password', ['id' => 'r_password2', 'auto' => 'new-password', 'req' => 1]) ?>
         <input type="text" name="website" class="gc-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="gc-radio"><input type="checkbox" name="consent" value="1"> J'accepte que Montrouge Beauté conserve mon nom, mon e-mail et mon historique de points pour gérer mon compte fidélité. Je peux supprimer mon compte à tout moment.</label>
+        <label class="gc-radio"><input type="checkbox" name="consent" value="1"> J'accepte que Montrouge Beauté conserve mon nom, mon e-mail et mon historique de points pour gérer mon compte fidélité. Je peux supprimer mon compte à tout moment. <a href="confidentialite.php" target="_blank" rel="noopener">Politique de confidentialité</a></label>
         <button class="gc-btn">Créer mon compte</button>
       </form>
     </div>

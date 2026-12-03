@@ -84,3 +84,15 @@
   .gc { width: 130mm; max-width: 130mm; margin: 0 auto; box-shadow: none; break-inside: avoid; page-break-inside: avoid;
         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Pages légales */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 1.3rem; margin: 32px 0 8px; }
+.legal p, .legal li { line-height: 1.7; }
+.legal ul { padding-left: 22px; list-style: disc; }
+.legal li { margin-bottom: 6px; }
+.legal .legal-table { margin-bottom: 14px; }
+.legal a, .legal-links a { color: var(--clr-dark); text-decoration: underline; }
+.legal-table { min-width: 640px; font-size: .88rem; }
+.legal-table td, .legal-table th { vertical-align: top; text-align: left; padding: 10px 8px; }
+.legal-links { margin-top: 40px; font-size: .85rem; color: var(--clr-muted); }

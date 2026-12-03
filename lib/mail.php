@@ -11,7 +11,7 @@ function mail_log(string $msg): void {
 
 function mime_message(string $to, string $subject, string $text, ?string $html): array {
     $from = (string)cfg('mail_from');
-    $enc = fn(string $s) => '=?UTF-8?B?' . base64_encode($s) . '?=';
+    $enc = function (string $s) { return '=?UTF-8?B?' . base64_encode($s) . '?='; };
     $h = [
         'From: ' . $enc('Montrouge Beauté') . " <$from>",
         'Reply-To: ' . (string)(cfg('shop_email') ?: $from),
@@ -19,7 +19,7 @@ function mime_message(string $to, string $subject, string $text, ?string $html):
         'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . (parse_url((string)cfg('site_url'), PHP_URL_HOST) ?: 'montrouge-beaute.com') . '>',
         'MIME-Version: 1.0',
     ];
-    $b64 = fn(string $s) => chunk_split(base64_encode($s), 76, "\r\n");
+    $b64 = function (string $s) { return chunk_split(base64_encode($s), 76, "\r\n"); };
     if ($html === null) {
         $h[] = 'Content-Type: text/plain; charset=UTF-8';
         $h[] = 'Content-Transfer-Encoding: base64';

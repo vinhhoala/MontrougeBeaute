@@ -93,8 +93,8 @@ function unique(string $table, string $col, callable $gen): string {
     throw new RuntimeException('Impossible de générer un identifiant unique');
 }
 
-function gen_code(): string { return unique('cards', 'code', fn() => 'MB-' . rand_str(4) . '-' . rand_str(4) . '-' . rand_str(4)); }
-function gen_reference(): string { return unique('cards', 'reference', fn() => 'CC-' . rand_str(6)); }
+function gen_code(): string { return unique('cards', 'code', function () { return 'MB-' . rand_str(4) . '-' . rand_str(4) . '-' . rand_str(4); }); }
+function gen_reference(): string { return unique('cards', 'reference', function () { return 'CC-' . rand_str(6); }); }
 
 /** Normalise un code saisi : majuscules, tirets */
 function norm_code(string $s): string {
@@ -154,6 +154,18 @@ function get_card(int $id): ?array {
     $st = db()->prepare('SELECT * FROM cards WHERE id = ?');
     $st->execute([$id]);
     return $st->fetch() ?: null;
+}
+
+function start_secure_session(string $name, string $path, string $samesite): void {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+          || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    if (PHP_VERSION_ID >= 70300) {
+        session_set_cookie_params(['lifetime' => 0, 'path' => $path, 'secure' => $https, 'httponly' => true, 'samesite' => $samesite]);
+    } else {
+        session_set_cookie_params(0, $path . '; samesite=' . $samesite, '', $https, true);
+    }
+    session_name($name);
+    session_start();
 }
 
 function security_headers(): void {

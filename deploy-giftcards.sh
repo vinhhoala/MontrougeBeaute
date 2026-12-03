@@ -33,9 +33,9 @@ BACKUP="index.html.live-backup-$(date +%Y%m%d-%H%M%S)"
 ftp "ftp://$CERT_HOST/index.html" -o "$BACKUP" && echo "Sauvegarde : $BACKUP"
 
 FILES=(
-  index.html cartes-cadeaux.php carte.php config.php
-  admin/index.php admin/.htaccess
-  lib/bootstrap.php lib/card.php lib/mail.php lib/.htaccess
+  index.html cartes-cadeaux.php carte.php fidelite.php config.php
+  admin/index.php admin/fidelite.php admin/.htaccess
+  lib/bootstrap.php lib/card.php lib/mail.php lib/loyalty.php lib/.htaccess
   css/giftcard.css
   data/.htaccess
 )

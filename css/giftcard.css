@@ -66,6 +66,15 @@
 .gc-bank dd { margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
 .gc-ref { font-size: 1.6rem; font-weight: 700; letter-spacing: .1em; color: var(--clr-primary-dark); font-family: ui-monospace, Menlo, Consolas, monospace; }
 
+/* ---- Fidélité ---- */
+.lc-bar { height: 10px; background: var(--clr-primary-light); border-radius: 999px; overflow: hidden; }
+.lc-bar span { display: block; height: 100%; background: var(--clr-primary); border-radius: 999px; transition: width .4s; }
+.lc-voucher { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px dashed var(--clr-primary); border-radius: 10px; background: var(--clr-bg); margin-bottom: 8px; }
+.lc-voucher--off { opacity: .55; border-color: var(--clr-border); }
+.lc-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.lc-table th, .lc-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--clr-border); }
+.lc-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--clr-muted); }
+
 @media print {
   @page { size: A5 landscape; margin: 10mm; }
   html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }

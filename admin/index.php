@@ -6,10 +6,7 @@ security_headers();
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-session_set_cookie_params(['lifetime' => 0, 'path' => '/admin', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
-session_name('mb_admin');
-session_start();
+start_secure_session('mb_admin', '/admin', 'Strict');
 
 $pdo = db();
 $flash = ''; $flashErr = '';
@@ -142,7 +139,7 @@ function tab(string $v, string $label, $n = null): string {
  .kpi{background:#fff;border:1px solid var(--clr-border);border-radius:12px;padding:14px 20px}
  .kpi b{display:block;font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--clr-primary-dark)}
  .kpi span{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--clr-muted)}
- .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+ .tabs{display:flex;justify-content:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:16px}
  .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--clr-border);text-decoration:none;color:var(--clr-dark);background:#fff;font-size:.9rem}
  .tab.on{background:var(--clr-dark);color:#fff;border-color:var(--clr-dark)}
  .tab b{margin-left:4px}
@@ -177,6 +174,7 @@ function tab(string $v, string $label, $n = null): string {
   <?= tab('active', 'Cartes valides', $counts['active']) ?>
   <?= tab('all', 'Toutes') ?>
   <?= tab('new', '+ Vente en boutique') ?>
+  <a class="tab" href="fidelite.php">Fidélité →</a>
 </div>
 
 <?php if ($view === 'new'): ?>

@@ -24,6 +24,13 @@ Envoi par SMTP (`lib/mail.php`) depuis la boîte `contact@montrouge-beaute.com` 
 
 Sans `smtp_pass`, repli sur `mail()` (peu fiable). Les échecs d'envoi sont notés dans `data/mail.log`, et l'admin affiche une alerte si l'e-mail de validation n'est pas parti.
 
+## Espace fidélité
+- Client : `fidelite.php` — inscription (e-mail + mot de passe + consentement), connexion, mot de passe oublié par e-mail, solde de points, historique, échange de points contre un bon, suppression du compte.
+- Admin : `admin/fidelite.php` (onglet « Fidélité → ») — créer/modifier un client, **ajouter une dépense** (1 € = 1 point, arrondi à l'euro inférieur), ajustement manuel (± points, raison obligatoire), créer/marquer « Appliqué »/annuler un bon, recherche par nom, e-mail, téléphone, n° de membre ou **code de bon**.
+- Règle : 100 points = 10 % ; le client peut cumuler plusieurs tranches en un bon (200 pts = 20 %, …) jusqu'à `reward_max_tranches` (5 = 50 %). Bon valable 3 mois, une seule visite. Annuler un bon non utilisé rend les points.
+- Réglages facultatifs dans `config.php` : `points_per_euro`, `points_per_reward`, `reward_percent`, `reward_max_tranches`, `voucher_validity_months`.
+- Les clients créés au salon sans e-mail s'identifient par leur n° de membre (`FID-XXXXXX`) ; avec e-mail, ils reçoivent un lien d'activation (7 jours).
+
 ## Règles métier
 - Commande web → statut `pending` (code secret généré mais non divulgué).
 - « Paiement reçu » (admin) → `active`, validité `validity_months` mois, e-mail à l'acheteur avec le lien de la carte.

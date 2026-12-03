@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Affiche fidélité – QR code – Montrouge Beauté</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Raleway:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e3dc; font-family: 'Raleway', sans-serif; color: #3d3935; }
+    .sheet { width: 210mm; height: 297mm; margin: 12px auto; background: #faf8f5; padding: 18mm 16mm; display: flex; flex-direction: column; align-items: center; text-align: center; border: 1px solid #e0d8cf; position: relative; overflow: hidden; }
+    .sheet::before { content: ""; position: absolute; width: 150mm; height: 150mm; border-radius: 50%; background: #f2ebe3; top: -70mm; right: -60mm; }
+    .sheet > * { position: relative; }
+    .brand { font-family: 'Playfair Display', serif; font-size: 22pt; letter-spacing: .04em; color: #1c1a18; }
+    .kicker { margin-top: 10mm; font-size: 11pt; letter-spacing: .3em; text-transform: uppercase; color: #9a6e48; font-weight: 600; }
+    h1 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 38pt; line-height: 1.12; color: #1c1a18; margin: 5mm 0 4mm; }
+    h1 em { color: #9a6e48; font-weight: 400; }
+    .lead { font-size: 14pt; line-height: 1.5; max-width: 140mm; margin: 0 0 9mm; }
+    .qr { background: #fff; padding: 7mm; border-radius: 6mm; border: 1px solid #e0d8cf; box-shadow: 0 4mm 12mm rgba(60,40,20,.10); }
+    .qr img { width: 82mm; height: 82mm; display: block; }
+    .scan { margin-top: 7mm; font-family: 'Playfair Display', serif; font-size: 20pt; color: #1c1a18; }
+    .steps { margin-top: 9mm; display: flex; gap: 6mm; width: 100%; max-width: 170mm; }
+    .step { flex: 1; background: #fff; border: 1px solid #e0d8cf; border-radius: 4mm; padding: 5mm 4mm; font-size: 11pt; line-height: 1.4; }
+    .step b { display: block; font-family: 'Playfair Display', serif; font-size: 22pt; color: #b8855a; line-height: 1; margin-bottom: 2mm; }
+    .rule { margin-top: 9mm; font-size: 13pt; }
+    .rule strong { color: #9a6e48; }
+    .foot { margin-top: auto; font-size: 10pt; color: #8a837c; }
+    @media print { body { background: none; } .sheet { margin: 0; border: 0; box-shadow: none; } .noprint { display: none; } }
+    .noprint { text-align: center; margin: 14px; }
+    .noprint button { font: inherit; padding: 10px 22px; border: 0; border-radius: 999px; background: #1c1a18; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="noprint"><button onclick="window.print()">Imprimer l'affiche (A4)</button></div>
+  <div class="sheet">
+    <div class="brand">Montrouge Beauté</div>
+    <div class="kicker">Programme de fidélité</div>
+    <h1>Chaque visite<br>vous <em>récompense</em></h1>
+    <p class="lead">Créez votre compte fidélité en quelques secondes et transformez vos euros en réductions.</p>
+    <div class="qr"><img src="img/qr-fidelite.svg" alt="QR code pour créer son compte fidélité"></div>
+    <div class="scan">Scannez pour vous inscrire</div>
+    <div class="steps">
+      <div class="step"><b>1</b>Scannez le code avec l'appareil photo de votre téléphone</div>
+      <div class="step"><b>2</b>Remplissez le formulaire et confirmez votre e-mail</div>
+      <div class="step"><b>3</b>Cumulez vos points à chaque visite</div>
+    </div>
+    <div class="rule"><strong>1 € dépensé = 1 point</strong> &nbsp;·&nbsp; <strong>100 points = 10 % de réduction</strong></div>
+    <div class="foot">57 Rue Gabriel Péri, 92120 Montrouge &nbsp;·&nbsp; montrouge-beaute.com/fidelite.php</div>
+  </div>
+</body>
+</html>

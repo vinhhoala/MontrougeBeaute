@@ -261,7 +261,7 @@ function field(string $name, string $label, string $type = 'text', array $o = []
       <?php endif; ?>
       <p style="font-size:.85rem;color:var(--clr-muted);margin-top:18px">Compte créé directement au salon ? Utilisez « Mot de passe oublié » avec votre e-mail pour activer votre accès.</p>
     </div>
-    <div class="gc-box">
+    <div class="gc-box" id="inscription">
       <h2>Créer mon compte</h2>
       <form method="post">
         <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="register">

@@ -161,6 +161,7 @@ function tab(string $v, string $label, $n = null): string {
   <h1 style="margin:0">Cartes cadeaux</h1>
   <form method="post" style="margin:0"><?= csrf_field() ?><button class="gc-btn gc-btn--ghost gc-btn--sm" name="logout" value="1">Déconnexion</button></form>
 </div>
+<?php if ($mf = mail_failing()) echo '<div class="gc-err"><strong>⚠ Les e-mails ne partent plus</strong> (dernier échec : ' . h($mf) . '). Vérifiez le mot de passe de la boîte contact@ dans config.php (smtp_pass).</div>'; ?>
 <?php if ($flash) echo '<div class="gc-ok">' . h($flash) . '</div>'; if ($flashErr) echo '<div class="gc-err">' . h($flashErr) . '</div>'; ?>
 
 <div class="kpis">

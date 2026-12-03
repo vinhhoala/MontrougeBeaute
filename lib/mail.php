@@ -78,19 +78,35 @@ function smtp_send(string $to, string $subject, array $headers, string $body): v
 }
 
 /** Envoie un e-mail ; renvoie true si accepté par le serveur d'envoi. */
+/** Mémorise l'état de la messagerie (fichier data/mail.fail présent = dernier envoi en échec). */
+function mail_state(bool $ok, string $why = ''): void {
+    $f = __DIR__ . '/../data/mail.fail';
+    if ($ok) { if (is_file($f)) @unlink($f); }
+    else @file_put_contents($f, date('d/m/Y H:i') . ' — ' . $why, LOCK_EX);
+}
+
+/** Texte de l'alerte si le dernier envoi a échoué, sinon null (affiché dans l'admin). */
+function mail_failing(): ?string {
+    $f = __DIR__ . '/../data/mail.fail';
+    return is_file($f) ? (string)@file_get_contents($f) : null;
+}
+
 function send_mail(string $to, string $subject, string $text, ?string $html = null): bool {
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
     [$headers, $body, $encSubject] = mime_message($to, $subject, $text, $html);
     try {
         if (cfg('smtp_pass')) {
             smtp_send($to, $encSubject, $headers, $body);
+            mail_state(true);
             return true;
         }
         $ok = @mail($to, $encSubject, $body, implode("\r\n", $headers));
-        if (!$ok) mail_log("mail() a échoué vers $to ($subject)");
+        if (!$ok) { mail_log("mail() a échoué vers $to ($subject)"); mail_state(false, 'mail() a échoué'); }
+        else mail_state(true);
         return $ok;
     } catch (Throwable $e) {
         mail_log("Échec envoi vers $to ($subject) : " . $e->getMessage());
+        mail_state(false, $e->getMessage());
         return false;
     }
 }

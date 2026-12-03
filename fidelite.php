@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             else {
                 loy_hit('cr:');
                 $nc = loy_customer($id);
-                notify_loyalty_verify($nc, loy_verify_token($id));
+                if (!notify_loyalty_verify($nc, loy_verify_token($id))) $sendFailed = true;
                 $sentTo = $nc['email'];
             }
         }
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!loy_throttled('cv:', 5, 3600)) {
             loy_hit('cv:');
             $c = loy_customer_by_email(post('email'));
-            if ($c && $c['password_hash'] && empty($c['email_verified_at'])) notify_loyalty_verify($c, loy_verify_token((int)$c['id']));
+            if ($c && $c['password_hash'] && empty($c['email_verified_at']) && !notify_loyalty_verify($c, loy_verify_token((int)$c['id']))) $sendFailed = true;
         }
         $sentTo = post('email');
     } elseif ($action === 'forgot') {
@@ -119,6 +119,7 @@ if (isset($_GET['welcome'])) $flash = 'Bienvenue ! Votre espace fidélité est p
 if (isset($_GET['deleted'])) $flash = 'Votre compte et vos données ont été supprimés.';
 
 $delErr = isset($delErr) ? $delErr : '';
+$sendFailed = isset($sendFailed) ? $sendFailed : false;
 $sentTo = isset($sentTo) ? $sentTo : '';
 $per = loy('points_per_reward'); $pct = loy('reward_percent'); $maxT = loy('reward_max_tranches');
 function field(string $name, string $label, string $type = 'text', array $o = []): string {
@@ -226,9 +227,14 @@ function field(string $name, string $label, string $type = 'text', array $o = []
 <?php else: // ================= Visiteur : connexion / inscription ================= ?>
 <?php if ($sentTo !== ''): ?>
   <div class="gc-box" style="max-width:560px">
+    <?php if ($sendFailed): ?>
+    <h2>L'e-mail n'a pas pu être envoyé</h2>
+    <div class="gc-err">Un problème technique nous empêche d'envoyer l'e-mail de confirmation pour le moment. Réessayez dans quelques minutes, ou passez au salon : nous activerons votre compte.</div>
+    <?php else: ?>
     <h2>Vérifiez votre boîte e-mail</h2>
     <p>Si l'adresse <strong><?= h($sentTo) ?></strong> est valide, un e-mail de confirmation vient d'être envoyé. <strong>Cliquez sur le lien qu'il contient pour activer votre compte</strong> (valable 48 heures). Pensez à regarder dans vos spams.</p>
     <p style="font-size:.85rem;color:var(--clr-muted)">Sans confirmation, le compte ne pourra pas être utilisé.</p>
+    <?php endif; ?>
     <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="resend"><input type="hidden" name="email" value="<?= h($sentTo) ?>">
       <button class="gc-btn gc-btn--ghost gc-btn--sm">Renvoyer l'e-mail</button></form>
   </div>

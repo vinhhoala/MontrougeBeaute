@@ -142,6 +142,7 @@ $per = loy('points_per_reward'); $pct = loy('reward_percent');
   <h1 style="margin:0">Fidélité</h1>
   <a class="gc-btn gc-btn--ghost gc-btn--sm" href="index.php">← Cartes cadeaux</a>
 </div>
+<?php if ($mf = mail_failing()) echo '<div class="gc-err"><strong>⚠ Les e-mails ne partent plus</strong> (dernier échec : ' . h($mf) . '). Vérifiez le mot de passe de la boîte contact@ dans config.php (smtp_pass).</div>'; ?>
 <?php if ($flash) echo '<div class="gc-ok">' . h($flash) . '</div>'; if ($flashErr) echo '<div class="gc-err">' . h($flashErr) . '</div>'; ?>
 
 <div class="kpis">

@@ -17,15 +17,12 @@ PHP (≥ 7.4) + SQLite (extension `pdo_sqlite`). Le reste du site reste statique
 3. Vérifier que `https://montrouge-beaute.com/data/giftcards.sqlite` et `/lib/bootstrap.php` renvoient 403 (Apache). Sur nginx, bloquer `data/` et `lib/` dans la config serveur.
 4. Tester : commande → e-mail reçu → admin → « Paiement reçu » → e-mail avec carte → « Débiter ».
 
-## E-mails (Gmail)
-Les e-mails partent de `montrougebeaute@gmail.com` via SMTP (`lib/mail.php`) :
-1. **Commande enregistrée** (à l'acheteur) : référence + IBAN/virement, ou consigne de paiement au salon. + notification au salon.
+## E-mails
+Envoi par SMTP (`lib/mail.php`) depuis la boîte `contact@montrouge-beaute.com` (serveur `mail.montrouge-beaute.com`, port 465 SSL ; identifiants dans `config.php`) :
+1. **Commande enregistrée** (à l'acheteur) : référence + IBAN/virement, ou consigne de paiement au salon. + notification à `shop_email`.
 2. **Paiement validé** (à l'acheteur) : la carte virtuelle s'affiche dans l'e-mail, avec lien pour l'imprimer.
 
-Activation : sur le compte Gmail, activer la validation en 2 étapes puis créer un
-**mot de passe d'application** (https://myaccount.google.com/apppasswords) et le mettre dans
-`smtp_pass` de `config.php`. Sans `smtp_pass`, repli sur `mail()` (peu fiable).
-Les échecs d'envoi sont notés dans `data/mail.log`, et l'admin affiche une alerte si l'e-mail de validation n'est pas parti.
+Sans `smtp_pass`, repli sur `mail()` (peu fiable). Les échecs d'envoi sont notés dans `data/mail.log`, et l'admin affiche une alerte si l'e-mail de validation n'est pas parti.
 
 ## Règles métier
 - Commande web → statut `pending` (code secret généré mais non divulgué).

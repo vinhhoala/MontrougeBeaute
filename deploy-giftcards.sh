@@ -35,7 +35,7 @@ ftp "ftp://$CERT_HOST/index.html" -o "$BACKUP" && echo "Sauvegarde : $BACKUP"
 FILES=(
   index.html cartes-cadeaux.php carte.php config.php
   admin/index.php admin/.htaccess
-  lib/bootstrap.php lib/card.php lib/.htaccess
+  lib/bootstrap.php lib/card.php lib/mail.php lib/.htaccess
   css/giftcard.css
   data/.htaccess
 )

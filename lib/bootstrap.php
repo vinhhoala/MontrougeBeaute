@@ -9,6 +9,10 @@ if (!is_file($__cfgFile)) {
 $GLOBALS['CONFIG'] = require $__cfgFile;
 date_default_timezone_set('Europe/Paris');
 
+if (!function_exists('str_starts_with')) {
+    function str_starts_with(string $h, string $n): bool { return $n === '' || strncmp($h, $n, strlen($n)) === 0; }
+}
+
 function cfg(string $key) { return $GLOBALS['CONFIG'][$key] ?? null; }
 
 function db(): PDO {
@@ -152,15 +156,10 @@ function get_card(int $id): ?array {
     return $st->fetch() ?: null;
 }
 
-function send_mail(string $to, string $subject, string $body): void {
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return;
-    $headers = "From: Montrouge Beauté <" . cfg('mail_from') . ">\r\n"
-             . "Content-Type: text/plain; charset=UTF-8\r\n";
-    @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
-}
-
 function security_headers(): void {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
 }
+
+require_once __DIR__ . '/mail.php';

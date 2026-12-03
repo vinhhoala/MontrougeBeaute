@@ -62,9 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         case 'validate':
             if (validate_card($id)) {
                 $c = get_card($id);
-                $url = cfg('site_url') . '/carte.php?c=' . urlencode($c['code']);
-                send_mail($c['buyer_email'], 'Votre carte cadeau Montrouge Beauté', "Bonjour {$c['buyer_name']},\n\nNous avons bien reçu votre paiement. Votre carte cadeau de " . eur((int)$c['amount_cents']) . " est prête :\n\n$url\n\nCode : {$c['code']}\nValable jusqu'au " . fmt_date($c['expires_on']) . ".\n\nVous pouvez l'imprimer ou transférer ce lien au destinataire.\n\nMontrouge Beauté");
-                $flash = "Paiement validé pour {$c['reference']} — e-mail envoyé à l'acheteur.";
+                if ($c['buyer_email'] === '') $flash = "Paiement validé pour {$c['reference']} (pas d'e-mail enregistré : remettre la carte en main propre ou l'imprimer).";
+                elseif (notify_card_validated($c)) $flash = "Paiement validé pour {$c['reference']} : carte envoyée à {$c['buyer_email']}.";
+                else $flashErr = "Paiement validé pour {$c['reference']}, mais l'e-mail n'a PAS pu être envoyé à {$c['buyer_email']} (voir data/mail.log). Ouvrez la carte et transmettez-la manuellement.";
             } else $flashErr = 'Déjà validée ou introuvable.';
             break;
         case 'debit':

@@ -47,11 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)db()->lastInsertId();
         log_tx($id, 'create', $amount, $amount, $method);
 
-        $how = $method === 'web_virement'
-            ? "Merci d'effectuer un virement de " . eur($amount) . " :\nBénéficiaire : " . cfg('account_name') . "\nIBAN : " . cfg('iban') . "\nBIC : " . cfg('bic') . "\nRéférence (obligatoire) : $ref"
-            : "Vous avez choisi de payer en boutique. Présentez-vous au salon (" . cfg('shop_address') . ") en indiquant la référence $ref.";
-        send_mail($email, "Votre commande de carte cadeau $ref", "Bonjour $buyer,\n\nVotre commande de carte cadeau de " . eur($amount) . " est enregistrée.\n\n$how\n\nDès réception du paiement, vous recevrez un e-mail avec votre carte cadeau à imprimer ou transférer.\n\nMontrouge Beauté");
-        send_mail((string)cfg('shop_email'), "Nouvelle commande carte cadeau $ref — " . eur($amount), "$buyer <$email> — " . ($method === 'web_virement' ? 'virement' : 'paiement en boutique') . "\nÀ valider dans " . cfg('site_url') . "/admin/");
+        $order = get_card($id);
+        notify_order_received($order);
+        notify_shop_new_order($order);
         header('Location: cartes-cadeaux.php?ref=' . urlencode($ref));
         exit;
     }

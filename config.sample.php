@@ -23,7 +23,7 @@ return [
     'account_name' => 'SAS MAISON LAPHAM',
 
     'shop_address' => 'Montrouge Beauté, 57 Rue Gabriel Péri, 92120 Montrouge',
-    'validity_months' => 12,        // durée de validité à partir de la validation du paiement
+    'validity_months' => 9,         // durée de validité à partir de la date d'achat (création de la commande)
     'min_amount' => 20,             // en euros
     'max_amount' => 500,
     'presets'    => [30, 50, 80, 100],

@@ -108,8 +108,14 @@ function log_tx(int $cardId, string $type, int $amount, int $balanceAfter, strin
         ->execute([$cardId, $type, $amount, $balanceAfter, $note, now()]);
 }
 
-function expiry_from_now(): string {
-    return date('Y-m-d', strtotime('+' . (int)(cfg('validity_months') ?: 12) . ' months'));
+/** Dernier jour de validité : durée (9 mois par défaut) à compter de la date d'achat. */
+function expiry_from(string $purchasedAt): string {
+    $ts = strtotime($purchasedAt) ?: time();
+    $d = new DateTime(date('Y-m-d', $ts));
+    $day = (int)$d->format('j');
+    $d->modify('first day of this month')->modify('+' . (int)(cfg('validity_months') ?: 9) . ' months');
+    $d->setDate((int)$d->format('Y'), (int)$d->format('n'), min($day, (int)$d->format('t')));  // 31 mai + 9 mois = 28 févr., pas 3 mars
+    return $d->format('Y-m-d');
 }
 
 /** Statut affichable : pending | active | used | expired | cancelled */
@@ -129,8 +135,10 @@ const STATE_LABELS = [
 /** Valide le paiement : pending -> active (atomique, idempotent). */
 function validate_card(int $id): bool {
     $pdo = db();
+    $row = get_card($id);
+    if (!$row) return false;
     $st = $pdo->prepare("UPDATE cards SET status='active', paid_at=?, expires_on=? WHERE id=? AND status='pending'");
-    $st->execute([now(), expiry_from_now(), $id]);
+    $st->execute([now(), expiry_from((string)$row['created_at']), $id]);
     if ($st->rowCount() !== 1) return false;
     $c = get_card($id);
     log_tx($id, 'validate', (int)$c['amount_cents'], (int)$c['balance_cents'], 'Paiement validé');

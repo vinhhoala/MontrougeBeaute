@@ -33,7 +33,7 @@ Sans `smtp_pass`, repli sur `mail()` (peu fiable). Les échecs d'envoi sont not�
 
 ## Règles métier
 - Commande web → statut `pending` (code secret généré mais non divulgué).
-- « Paiement reçu » (admin) → `active`, validité `validity_months` mois, e-mail à l'acheteur avec le lien de la carte.
+- « Paiement reçu » (admin) → `active`, validité `validity_months` mois (9 par défaut) à compter de la date d'achat, e-mail à l'acheteur avec le lien de la carte.
 - Débit atomique : refusé si solde insuffisant, carte non active ou expirée. Tout est tracé dans `transactions`.
 - Vente directe au salon : onglet « + Vente en boutique » → carte créée et activée immédiatement.
 - Sauvegarde : copier régulièrement `data/giftcards.sqlite`.

@@ -3,6 +3,7 @@
 return [
     // Mot de passe admin — générer le hash avec :
     //   php -r "echo password_hash('VOTRE_MOT_DE_PASSE', PASSWORD_DEFAULT), PHP_EOL;"
+    'admin_user'          => 'admin',
     'admin_password_hash' => '',
 
     'site_url'   => 'https://montrouge-beaute.com',

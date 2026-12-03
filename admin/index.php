@@ -21,7 +21,9 @@ if (isset($_POST['login'])) {
     $st = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE ip = ?'); $st->execute([$ip]);
     if ((int)$st->fetchColumn() >= 5) {
         $flashErr = 'Trop de tentatives. Réessayez dans 15 minutes.';
-    } elseif (cfg('admin_password_hash') && password_verify((string)$_POST['password'], (string)cfg('admin_password_hash'))) {
+    } elseif (cfg('admin_password_hash')
+        && ($okPass = password_verify((string)($_POST['password'] ?? ''), (string)cfg('admin_password_hash')))
+        && hash_equals((string)cfg('admin_user'), (string)($_POST['username'] ?? ''))) {
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
         $_SESSION['csrf'] = bin2hex(random_bytes(16));
@@ -29,7 +31,7 @@ if (isset($_POST['login'])) {
     } else {
         $pdo->prepare('INSERT INTO login_attempts (ip,ts) VALUES (?,?)')->execute([$ip, time()]);
         sleep(1);
-        $flashErr = 'Mot de passe incorrect.';
+        $flashErr = 'Identifiant ou mot de passe incorrect.';
     }
 }
 if (isset($_POST['logout']) && hash_equals($_SESSION['csrf'] ?? '', (string)$_POST['csrf'])) {
@@ -46,7 +48,8 @@ if (!$authed) { ?><!DOCTYPE html>
 <h1>Administration</h1><p class="gc-lead">Cartes cadeaux — Montrouge Beauté</p>
 <form method="post" class="gc-box">
 <?php if ($flashErr) echo '<div class="gc-err">' . h($flashErr) . '</div>'; ?>
-<div class="gc-field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autofocus autocomplete="current-password" required></div>
+<div class="gc-field"><label for="username">Identifiant</label><input type="text" id="username" name="username" autofocus autocomplete="username" required></div>
+<div class="gc-field"><label for="password">Mot de passe</label><input type="password" id="password" name="password" autocomplete="current-password" required></div>
 <button class="gc-btn" name="login" value="1">Se connecter</button></form></div></body></html>
 <?php exit; }
 

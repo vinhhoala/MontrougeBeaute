@@ -7,7 +7,7 @@ header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 
 start_secure_session('mb_admin', '/admin', 'Strict');
-if (empty($_SESSION['admin'])) { header('Location: index.php'); exit; }
+if (empty($_SESSION['admin']) || !loy_enabled()) { header('Location: index.php'); exit; }
 $csrf = $_SESSION['csrf'];
 
 $flash = ''; $flashErr = '';

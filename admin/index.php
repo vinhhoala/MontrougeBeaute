@@ -175,7 +175,7 @@ function tab(string $v, string $label, $n = null): string {
   <?= tab('active', 'Cartes valides', $counts['active']) ?>
   <?= tab('all', 'Toutes') ?>
   <?= tab('new', '+ Vente en boutique') ?>
-  <a class="tab" href="fidelite.php">Fidélité →</a>
+  <?php if (loy_enabled()): ?><a class="tab" href="fidelite.php">Fidélité →</a><?php endif; ?>
 </div>
 
 <?php if ($view === 'new'): ?>

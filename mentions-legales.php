@@ -4,6 +4,7 @@ require __DIR__ . '/lib/legal.php';
 security_headers();
 legal_head('Mentions légales', 'Mentions légales du site montrouge-beaute.com : éditeur, hébergeur, propriété intellectuelle.');
 $mail = legal('email');
+$loy = loy_enabled();
 ?>
   <h2>Éditeur du site</h2>
   <p>
@@ -25,11 +26,11 @@ $mail = legal('email');
   <h2>Propriété intellectuelle</h2>
   <p>L'ensemble des contenus du site (textes, photographies, réalisations, logo, graphisme, cartes cadeaux) est la propriété de <?= h(legal('name')) ?> ou utilisé avec l'autorisation de leurs titulaires. Toute reproduction, représentation ou réutilisation, totale ou partielle, sans autorisation écrite préalable est interdite.</p>
 
-  <h2>Cartes cadeaux et programme de fidélité</h2>
+  <h2>Cartes cadeaux<?= $loy ? ' et programme de fidélité' : '' ?></h2>
   <ul>
     <li><strong>Carte cadeau</strong> : valable 9 mois à compter de la date d'achat, sur toutes les prestations du salon. Non remboursable, non échangeable contre des espèces, non rechargeable. Le solde est débité au salon à chaque utilisation. Une carte perdue ou expirée ne peut être ni remplacée ni remboursée.</li>
-    <li><strong>Fidélité</strong> : 1 € dépensé au salon = 1 point. Chaque tranche de 100 points peut être échangée contre un bon de réduction de 10 % (cumulable par tranches dans la limite indiquée dans votre espace), valable sur une seule visite pendant la durée indiquée sur le bon. Les points n'ont pas de valeur monétaire et ne sont pas remboursables. Le salon peut corriger tout point attribué par erreur ou modifier le programme en prévenant les membres.</li>
-  </ul>
+<?php if ($loy): ?>    <li><strong>Fidélité</strong> : 1 € dépensé au salon = 1 point. Chaque tranche de 100 points peut être échangée contre un bon de réduction de 10 % (cumulable par tranches dans la limite indiquée dans votre espace), valable sur une seule visite pendant la durée indiquée sur le bon. Les points n'ont pas de valeur monétaire et ne sont pas remboursables. Le salon peut corriger tout point attribué par erreur ou modifier le programme en prévenant les membres.</li>
+<?php endif; ?>  </ul>
 
   <h2>Responsabilité</h2>
   <p>Nous nous efforçons de fournir des informations exactes et à jour (prestations, tarifs, horaires), sans garantie d'exhaustivité ; les tarifs et prestations en salon font foi. <?= h(legal('name')) ?> ne saurait être tenue responsable des interruptions du site ni du contenu des sites tiers vers lesquels il renvoie (Planity, Instagram, TikTok, Facebook, Google Maps).</p>

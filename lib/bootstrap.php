@@ -15,6 +15,9 @@ if (!function_exists('str_starts_with')) {
 
 function cfg(string $key) { return $GLOBALS['CONFIG'][$key] ?? null; }
 
+/** Programme de fidélité visible ? Désactivé par défaut ; 'loyalty_enabled' => true dans config.php pour l'ouvrir. */
+function loy_enabled(): bool { return (bool)cfg('loyalty_enabled'); }
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;

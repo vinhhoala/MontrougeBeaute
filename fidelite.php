@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib/loyalty.php';
 require __DIR__ . '/lib/card.php';
 security_headers();
+if (!loy_enabled()) { http_response_code(404); header('X-Robots-Tag: noindex'); exit('<!DOCTYPE html><meta charset="utf-8"><title>Page introuvable</title><p style="font-family:sans-serif;padding:40px">Page introuvable. <a href="/">Retour au site</a></p>'); }
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 

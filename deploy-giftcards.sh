@@ -37,7 +37,8 @@ FILES=(
   admin/index.php admin/fidelite.php admin/.htaccess
   lib/bootstrap.php lib/card.php lib/mail.php lib/loyalty.php lib/legal.php lib/.htaccess
   css/giftcard.css
-  img/qr-fidelite.svg img/qr-fidelite.png affiche-fidelite.html
+  # Fidélité masquée pour l'instant : n'envoyer l'affiche et le QR qu'à la réouverture
+  # img/qr-fidelite.svg img/qr-fidelite.png affiche-fidelite.html
   data/.htaccess
 )
 for f in "${FILES[@]}"; do
